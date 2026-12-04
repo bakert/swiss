@@ -8,7 +8,6 @@
 
 from collections import Counter
 import itertools
-import sys
 
 import mwmatching
 
@@ -73,7 +72,7 @@ def weight(highest_points, p1, p2):
     # A pairing where the participants have not played each other as many times as they have played at least one other participant outscore all pairings where the participants have played the most times.
     # This will stave off re-pairs and second byes for as long as possible, and then re-re-pairs and third byes, and so on …
     counter = Counter(p1['opponents'])
-    if len(counter) > 0 and counter.get(p2['id'], sys.maxsize) < max(counter.values()):
+    if len(counter) > 0 and counter[p2['id']] < max(counter.values()):
         w += quality(highest_points, highest_points) + 1
 
     # Determine a score for the quality of this pairing based on the points of the higher scoring participant of the two (importance) and how close the two participants records are.
