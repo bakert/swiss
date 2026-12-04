@@ -27,24 +27,34 @@ class TestSwiss(unittest.TestCase):
         self.assertEqual('Furaha', self.players()[ps[6]]['id'])
         self.assertEqual('Chiamaka', self.players()[ps[7]]['id'])
 
+    def test_pairings_avoid_rematches_when_fresh_pairings_exist(self):
+        # A and B won round one. Both round-two matches were draws.
+        players = [
+            {'id': 'A', 'points': 4, 'opponents': ['C', 'B']},
+            {'id': 'B', 'points': 4, 'opponents': ['D', 'A']},
+            {'id': 'C', 'points': 1, 'opponents': ['A', 'D']},
+            {'id': 'D', 'points': 1, 'opponents': ['B', 'C']},
+        ]
+        self.assertEqual([3, 2, 1, 0], swiss.pairings(players))
+
     def test_weights(self):
         ws = swiss.weights(self.players())
         self.assertEqual((1, 0, 4), ws[0])
-        self.assertEqual((2, 0, 8), ws[1])
-        self.assertEqual((2, 1, 6), ws[2])
-        self.assertEqual((3, 0, 8), ws[3])
-        self.assertEqual((3, 1, 6), ws[4])
+        self.assertEqual((2, 0, 25), ws[1])
+        self.assertEqual((2, 1, 23), ws[2])
+        self.assertEqual((3, 0, 25), ws[3])
+        self.assertEqual((3, 1, 23), ws[4])
         self.assertEqual((3, 2, 8), ws[5])
-        self.assertEqual((4, 0, 4), ws[6])
+        self.assertEqual((4, 0, 21), ws[6])
 
     def test_weight(self):
         highest_points = max(p['points'] for p in self.players())
         w = swiss.weight(highest_points, self.players()[0], self.players()[1])
         self.assertEqual(4, w)
         w = swiss.weight(highest_points, self.players()[1], self.players()[2])
-        self.assertEqual(6, w)
+        self.assertEqual(23, w)
         w = swiss.weight(highest_points, self.players()[0], self.players()[7])
-        self.assertEqual(4, w)
+        self.assertEqual(21, w)
 
     # importance and closeness are values in the range 0..highest_points
     def test_quality(self):
